@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try the splitter | BoardBite</title>
+<meta name="description" content="BoardBite: a meal planner and fair grocery splitter for students sharing a boarding-house kitchen in Sri Lanka. Student concept project.">
+<link rel="stylesheet" href="style.css"><link rel="icon" href="images/logo-icon.svg"></head>
+<body>
+<div class="concept">Student concept project for the AI for Everyone course. BoardBite is not a live business &middot; Version 2.</div>
+<header><div class="wrap"><a href="index.html"><img src="images/logo.svg" alt="BoardBite logo"></a><nav><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="try-it.html" class="active">Try the splitter</a><a href="why-boardbite.html">Why BoardBite</a><a href="trust.html">Money &amp; trust</a><a href="join.html">Join the pilot</a></nav></div></header>
+<div class="page-head"><div class="wrap"><span class="tag">Try it</span><h1>Fair grocery splitter</h1></div></div>
+<section><div class="wrap"><p class="lead">Enter this week's grocery bill and how many meals each person ate. The splitter shows each person's fair share. It runs only in your browser: nothing is saved or sent.</p>
+<div class="demo-box"><span class="demo-label">Demo tool &middot; works offline &middot; stores nothing</span>
+<label for="bill">Total grocery bill (Rs)</label><input id="bill" type="number" min="0" value="8400">
+<label>Boarders and meals eaten this week</label>
+<div id="rows"></div>
+<button class="btn alt" type="button" onclick="addRow('',0)">+ Add person</button>
+<label for="payer">Who paid the bill?</label><select id="payer"></select>
+<p style="margin-top:18px"><button class="btn" type="button" onclick="calc()">Split the bill</button></p>
+<div id="result"></div></div>
+<p class="note">Shares are rounded to the nearest rupee, so the total may differ by one or two rupees.</p></div></section>
+<script>
+function fmt(n){return Math.round(n).toLocaleString('en-US');}
+function addRow(name,meals){
+  var d=document.createElement('div'); d.className='row';
+  d.innerHTML='<input class="pname" placeholder="Name" value="'+name+'" oninput="refresh()"><input class="pmeals" type="number" min="0" value="'+meals+'" aria-label="Meals eaten"><button class="x" type="button" title="Remove" onclick="this.parentNode.remove();refresh()">&times;</button>';
+  document.getElementById('rows').appendChild(d); refresh();
+}
+function refresh(){
+  var sel=document.getElementById('payer'); var keep=sel.value; sel.innerHTML='';
+  document.querySelectorAll('.pname').forEach(function(i){ if(i.value){ var o=document.createElement('option'); o.textContent=i.value; sel.appendChild(o);} });
+  if(keep) sel.value=keep;
+}
+function calc(){
+  var bill=parseFloat(document.getElementById('bill').value)||0;
+  var people=[]; var total=0;
+  document.querySelectorAll('#rows .row').forEach(function(r){
+    var name=r.querySelector('.pname').value.trim(); var meals=parseFloat(r.querySelector('.pmeals').value)||0;
+    if(name){people.push({name:name,meals:meals}); total+=meals;}
+  });
+  var html='';
+  if(!people.length||total===0){document.getElementById('result').innerHTML='<p class="note">Add at least one person with one meal.</p>';return;}
+  var per=bill/total;
+  html+='<p><b>Cost per meal: Rs '+per.toFixed(2)+'</b> ('+total+' meals in total)</p>';
+  people.forEach(function(p){p.share=p.meals*per; html+='<div class="result-line"><span>'+p.name+' &middot; '+p.meals+' meals</span><b>Rs '+fmt(p.share)+'</b></div>';});
+  // Version 2: who pays whom
+  var payer = document.getElementById('payer').value;
+  var lines = [];
+  people.forEach(function(p){ if(p.name!==payer && p.share>0){ lines.push(p.name+' pays '+payer+' Rs '+fmt(p.share)); } });
+  html += '<div class="settle"><b>Settle up</b><br>'+(lines.length?lines.join('<br>'):'Nothing to settle.')+'</div>';
+  var txt = 'BoardBite weekly split (bill Rs '+fmt(bill)+')\n'+people.map(function(p){return p.name+': '+p.meals+' meals = Rs '+fmt(p.share);}).join('\n')+'\n'+lines.join('\n');
+  html += '<p class="note">Copy this summary into your house group chat:</p><textarea id="summary" style="width:100%;height:220px;padding:10px;border-radius:10px;border:1px solid #d5c9b2;font:inherit;font-size:14px">'+txt+'</textarea>';
+  document.getElementById('result').innerHTML=html;
+}
+[['Kasun',9],['Fathima',12],['Arun',7],['Dilan',8]].forEach(function(p){addRow(p[0],p[1]);});
+calc();
+</script><section class="cta-band"><div class="wrap"><h2>Plan your boarding meals together. Pay only for what you eat.</h2>
+<p>Try the free splitter now, then join our student pilot.</p><a class="btn orange" href="try-it.html">Try the free splitter</a></div></section><footer><div class="wrap"><span>&copy; 2026 BoardBite &middot; Student concept, not a real company. No data is collected on this site.</span>
+<span><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="try-it.html">Try the splitter</a><a href="why-boardbite.html">Why BoardBite</a><a href="trust.html">Money &amp; trust</a><a href="join.html">Join the pilot</a></span></div></footer>
+</body></html>
